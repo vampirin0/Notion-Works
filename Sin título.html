@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FIMC UChile 2025 — Dashboard</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#10121a;
+      --panel2:#0e1017;
+      --card:#121528;
+      --line:#22273a;
+      --text:#e9edf7;
+      --muted:#aab2c6;
+      --accent:#8bd5ff;
+      --ok:#7dffb2;
+      --warn:#ffd37d;
+      --todo:#ff9b7d;
+      --opt:#caa7ff;
+      --shadow: 0 12px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 25% -10%, rgba(139,213,255,.16), transparent 60%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(202,167,255,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .wrap{max-width:1200px; margin:0 auto; padding:18px 16px 60px}
+    header{
+      position: sticky; top:0; z-index:10;
+      padding:14px 0 10px;
+      backdrop-filter: blur(14px);
+      background: linear-gradient(to bottom, rgba(11,12,16,.88), rgba(11,12,16,.35));
+      border-bottom: 1px solid rgba(34,39,58,.35);
+    }
+    .top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
+      max-width:1200px; margin:0 auto; padding:0 16px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .title h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.2;
+      display:flex; align-items:center; gap:10px;
+    }
+    .badge{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(34,39,58,.7);
+      background: rgba(16,18,26,.7);
+      color: var(--muted);
+    }
+    .subtitle{
+      font-size:13px; color:var(--muted); line-height:1.35;
+      max-width: 680px;
+    }
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .btn{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid rgba(34,39,58,.9);
+      background: rgba(18,21,40,.72);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,.24);
+      text-decoration:none;
+      font-size:13px;
+      user-select:none;
+    }
+    .btn:hover{border-color: rgba(139,213,255,.35)}
+    .btn.ghost{background: transparent; box-shadow:none}
+    .btn.small{padding:8px 10px; border-radius:12px; font-size:12px}
+    .btn:active{transform: translateY(1px)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      margin-top:16px;
+    }
+    .panel{
+      background: rgba(16,18,26,.78);
+      border:1px solid rgba(34,39,58,.75);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(34,39,58,.65);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .panel .hd h2{margin:0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+    .panel .bd{padding:12px 14px 14px}
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    .kpi{
+      background: rgba(14,16,23,.75);
+      border:1px solid rgba(34,39,58,.7);
+      border-radius: 16px;
+      padding:12px;
+      min-height: 84px;
+    }
+    .kpi .n{font-size:20px; font-weight:700}
+    .kpi .l{font-size:12px; color:var(--muted); margin-top:6px}
+    .bar{
+      height:10px;
+      background: rgba(34,39,58,.5);
+      border-radius: 999px;
+      overflow:hidden;
+      border:1px solid rgba(34,39,58,.85);
+      margin-top:10px;
+    }
+    .bar > div{height:100%; width:0%; background: rgba(125,255,178,.85)}
+    .filters{
+      display:flex; flex-wrap:wrap; gap:10px;
+      align-items:center;
+    }
+    .field{
+      display:flex; align-items:center; gap:8px;
+      background: rgba(14,16,23,.75);
+      border:1px solid rgba(34,39,58,.7);
+      border-radius: 14px;
+      padding:10px 12px;
+      color: var(--muted);
+      font-size:12px;
+    }
+    .field input, .field select{
+      background: transparent;
+      border:0;
+      color: var(--text);
+      outline:none;
+      font-size:13px;
+      min-width: 140px;
+    }
+    .field input::placeholder{color: rgba(170,178,198,.65)}
+    .table{
+      width:100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow:hidden;
+      border-radius: 16px;
+      border:1px solid rgba(34,39,58,.7);
+    }
+    .table thead th{
+      text-align:left;
+      font-size:11px;
+      color: rgba(170,178,198,.9);
+      letter-spacing:.1em;
+      text-transform:uppercase;
+      padding:10px 10px;
+      background: rgba(14,16,23,.9);
+      border-bottom:1px solid rgba(34,39,58,.75);
+      white-space: nowrap;
+    }
+    .table tbody td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(34,39,58,.55);
+      vertical-align: top;
+      font-size:13px;
+    }
+    .table tbody tr:hover td{background: rgba(139,213,255,.06)}
+    .check{
+      width:18px; height:18px; border-radius:6px;
+      border:1px solid rgba(34,39,58,.95);
+      background: rgba(14,16,23,.75);
+      display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; user-select:none;
+    }
+    .check[data-done="true"]{
+      border-color: rgba(125,255,178,.55);
+      background: rgba(125,255,178,.12);
+      color: rgba(125,255,178,.95);
+    }
+    .chip{
+      display:inline-flex; align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(34,39,58,.85);
+      background: rgba(18,21,40,.6);
+      font-size:12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .chip.priority-High{color: var(--warn); border-color: rgba(255,211,125,.35)}
+    .chip.priority-Med{color: rgba(139,213,255,.95); border-color: rgba(139,213,255,.35)}
+    .chip.priority-Low{color: rgba(202,167,255,.95); border-color: rgba(202,167,255,.35)}
+    .chip.status-TODO{color: var(--todo); border-color: rgba(255,155,125,.35)}
+    .chip.status-DOING{color: rgba(139,213,255,.95); border-color: rgba(139,213,255,.35)}
+    .chip.status-DONE{color: var(--ok); border-color: rgba(125,255,178,.35)}
+    .chip.status-OPT{color: var(--opt); border-color: rgba(202,167,255,.35)}
+    .muted{color: var(--muted)}
+    .editable{
+      cursor:text;
+      border-radius:10px;
+      padding:4px 6px;
+      margin:-4px -6px;
+    }
+    .editable:focus{
+      outline: 2px solid rgba(139,213,255,.35);
+      background: rgba(139,213,255,.06);
+    }
+    .note{
+      white-space: pre-wrap;
+      color: rgba(233,237,247,.88);
+    }
+    .right{
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .tiny{
+      font-size:12px; line-height:1.45;
+      color: var(--muted);
+    }
+    .callout{
+      border-radius: 16px;
+      border:1px solid rgba(34,39,58,.75);
+      background: rgba(14,16,23,.78);
+      padding:12px 12px;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;}
+    .footer{
+      margin-top:18px;
+      color: rgba(170,178,198,.75);
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+      .kpis{grid-template-columns: repeat(2, 1fr)}
+      .field input, .field select{min-width: 120px}
+      header{position: static; backdrop-filter:none}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="title">
+      <h1>🎼 FIMC UChile 2025 <span class="badge">Dashboard / Checklist</span></h1>
+      <div class="subtitle">
+        Librero de tareas “tipo Notion”, pero liviano. Se guarda en tu navegador (LocalStorage).
+        <span class="muted">Tip:</span> para embeberlo en Notion, súbelo a GitHub Pages/Netlify y usa <span class="mono">/embed</span>.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn small" id="btnExport">⬇️ Exportar CSV</button>
+      <button class="btn small ghost" id="btnReset">🧨 Reset (solo datos)</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <section class="panel">
+      <div class="hd">
+        <h2>Estado del sistema</h2>
+        <div class="filters">
+          <div class="field">🔎
+            <input id="q" type="search" placeholder="Buscar: título, tipo, notas…" />
+          </div>
+          <div class="field">🟡
+            <select id="statusFilter">
+              <option value="">Estado: todos</option>
+              <option value="TODO">🟠 Por hacer</option>
+              <option value="DOING">🔵 En curso</option>
+              <option value="DONE">🟢 Listo</option>
+              <option value="OPT">🟣 Opcional</option>
+            </select>
+          </div>
+          <div class="field">⭐
+            <select id="priorityFilter">
+              <option value="">Prioridad: todas</option>
+              <option value="High">Alta</option>
+              <option value="Med">Media</option>
+              <option value="Low">Baja</option>
+            </select>
+          </div>
+          <button class="btn small" id="btnSort">↕︎ Ordenar por deadline</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="kpis" id="kpis"></div>
+
+        <table class="table" style="margin-top:12px">
+          <thead>
+            <tr>
+              <th style="width:40px">✅</th>
+              <th>✍️ Tarea</th>
+              <th>🧩 Tipo</th>
+              <th>⭐</th>
+              <th>🟡</th>
+              <th>📅 Deadline</th>
+              <th class="muted">📎 Entregable</th>
+              <th class="muted">📬 Envío a</th>
+              <th class="muted">📝 Notas</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+
+        <div class="footer">
+          Doble click en texto para editar. Los cambios se guardan solos.
+        </div>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="panel">
+        <div class="hd"><h2>Deadline & foco</h2></div>
+        <div class="bd">
+          <div class="callout">
+            <div class="tiny">
+              <div><span class="mono">Correo:</span> <b>fimc.artes@uchile.cl</b></div>
+              <div><span class="mono">Límite:</span> <b>2025-07-06 23:59</b></div>
+              <div style="margin-top:10px">
+                <div class="muted">Pro tip:</div>
+                <div>Deja la partitura + CV con nombres limpios, y el mail “todo en uno”.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:12px">
+            <div class="tiny">
+              <div class="muted">Reglas duras</div>
+              <div>• Solo/cámara • ≤10 min • NO piano preparado</div>
+              <div>• Si aplica: partitura/audio sin nombre (autoría solo en la ficha)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><h2>Cómo embeber en Notion</h2></div>
+        <div class="bd">
+          <div class="tiny">
+            Notion no ejecuta HTML local. Debes subir este archivo a una URL pública (GitHub Pages / Netlify).
+            Luego en Notion: <span class="mono">/embed</span> → pega la URL.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  // ======= Dataset inicial (FIMC UChile 2025) =======
+  const SEED = [
+    { id:"fimc-1", done:false, task:"Completar ficha (datos postulante)", type:"Formulario", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"Ficha DOCX", sendTo:"fimc.artes@uchile.cl", notes:"Dirección/ciudad-país/teléfono/mail/redes" },
+    { id:"fimc-2", done:false, task:"Datos compositor/a (nombre + país)", type:"Formulario", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"" },
+    { id:"fimc-3", done:false, task:"Nómina intérpretes comprometida", type:"Formulario", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"Lista real de quiénes tocarán" },
+    { id:"fimc-4", done:false, task:"Datos de obra (título/año/estreno/duración)", type:"Formulario", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"Duración ≤ 10:00" },
+    { id:"fimc-5", done:false, task:"Formato instrumental (categoría)", type:"Formulario", priority:"Med", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"Solista / Dúo–Cuarteto / Quinteto–Septeto / Ensamble +7" },
+    { id:"fimc-6", done:false, task:"Comentario / descripción de obra", type:"Texto", priority:"Med", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"Corto y decente: idea + material + gesto" },
+    { id:"fimc-7", done:false, task:"Ficha técnica (sonido/AV/software)", type:"Técnico", priority:"Med", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"En ficha", sendTo:"fimc.artes@uchile.cl", notes:"Sé específico: canales, patch, etc." },
+    { id:"fimc-8", done:false, task:"Partitura PDF", type:"Archivo", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"PDF (adjunto)", sendTo:"fimc.artes@uchile.cl", notes:"Nombre archivo limpio" },
+    { id:"fimc-9", done:false, task:"Audio de la obra", type:"Archivo", priority:"Low", status:"OPT", deadline:"2025-07-06T23:59:00", deliverable:"Archivo o link", sendTo:"fimc.artes@uchile.cl", notes:"Opcional, pero suma si está bien presentado" },
+    { id:"fimc-10", done:false, task:"CV compositor/a + intérpretes/agrupación", type:"Archivo", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"PDF", sendTo:"fimc.artes@uchile.cl", notes:"Que sea legible y ordenado" },
+    { id:"fimc-11", done:false, task:"Chequeo bases duras", type:"Verificación", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"Checklist", sendTo:"-", notes:"Solo/cámara; ≤10 min; NO piano preparado" },
+    { id:"fimc-12", done:false, task:"Anonimizar partitura/audio (si aplica)", type:"Verificación", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"PDF/audio sin nombre", sendTo:"fimc.artes@uchile.cl", notes:"Autoría solo en ficha (caso chileno/a vivo/a)" },
+    { id:"fimc-13", done:false, task:"Enviar postulación completa", type:"Envío", priority:"High", status:"TODO", deadline:"2025-07-06T23:59:00", deliverable:"Correo con adjuntos", sendTo:"fimc.artes@uchile.cl", notes:"Ideal: 1 solo mail con todo, ordenado" }
+  ];
+
+  const KEY = "fimc_uchile_2025_dashboard_v1";
+
+  const $ = (s)=>document.querySelector(s);
+  const rowsEl = $("#rows");
+  const kpisEl = $("#kpis");
+  const qEl = $("#q");
+  const statusFilterEl = $("#statusFilter");
+  const priorityFilterEl = $("#priorityFilter");
+  const btnSortEl = $("#btnSort");
+  const btnExportEl = $("#btnExport");
+  const btnResetEl = $("#btnReset");
+
+  let data = load();
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return structuredClone(SEED);
+      const parsed = JSON.parse(raw);
+      if(!Array.isArray(parsed) || parsed.length===0) return structuredClone(SEED);
+      return parsed;
+    }catch{
+      return structuredClone(SEED);
+    }
+  }
+  function save(){
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+
+  function fmtDate(iso){
+    if(!iso) return "";
+    const d = new Date(iso);
+    if(Number.isNaN(d.getTime())) return iso;
+    const pad = (n)=>String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function statusLabel(st){
+    return st==="TODO" ? "🟠 Por hacer"
+         : st==="DOING"? "🔵 En curso"
+         : st==="DONE" ? "🟢 Listo"
+         : "🟣 Opcional";
+  }
+
+  function priorityLabel(p){
+    return p==="High" ? "Alta" : p==="Med" ? "Media" : "Baja";
+  }
+
+  function filtered(){
+    const q = (qEl.value||"").trim().toLowerCase();
+    const st = statusFilterEl.value;
+    const pr = priorityFilterEl.value;
+
+    return data.filter(x=>{
+      const hay = `${x.task} ${x.type} ${x.notes} ${x.deliverable} ${x.sendTo}`.toLowerCase();
+      if(q && !hay.includes(q)) return false;
+      if(st && x.status!==st) return false;
+      if(pr && x.priority!==pr) return false;
+      return true;
+    });
+  }
+
+  function compute(){
+    const total = data.length;
+    const done = data.filter(x=>x.done || x.status==="DONE").length;
+    const todo = data.filter(x=>x.status==="TODO").length;
+    const doing = data.filter(x=>x.status==="DOING").length;
+    const opt = data.filter(x=>x.status==="OPT").length;
+
+    const pct = total ? Math.round((done/total)*100) : 0;
+
+    return { total, done, todo, doing, opt, pct };
+  }
+
+  function renderKPIs(){
+    const { total, done, todo, doing, opt, pct } = compute();
+
+    kpisEl.innerHTML = `
+      <div class="kpi">
+        <div class="n">${done}/${total}</div>
+        <div class="l">✅ completadas</div>
+        <div class="bar"><div style="width:${pct}%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="n">${todo}</div>
+        <div class="l">🟠 por hacer</div>
+      </div>
+      <div class="kpi">
+        <div class="n">${doing}</div>
+        <div class="l">🔵 en curso</div>
+      </div>
+      <div class="kpi">
+        <div class="n">${opt}</div>
+        <div class="l">🟣 opcionales</div>
+      </div>
+    `;
+  }
+
+  function cellEditable(text, onChange){
+    const span = document.createElement("div");
+    span.className = "editable";
+    span.contentEditable = "true";
+    span.spellcheck = false;
+    span.textContent = text ?? "";
+    span.addEventListener("blur", ()=>{
+      onChange(span.textContent.trim());
+    });
+    span.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter"){
+        e.preventDefault();
+        span.blur();
+      }
+    });
+    return span;
+  }
+
+  function render(){
+    renderKPIs();
+    const list = filtered();
+
+    rowsEl.innerHTML = "";
+
+    for(const item of list){
+      const tr = document.createElement("tr");
+
+      // ✅ checkbox
+      const td0 = document.createElement("td");
+      const chk = document.createElement("div");
+      chk.className = "check";
+      chk.dataset.done = String(!!(item.done || item.status==="DONE"));
+      chk.textContent = (item.done || item.status==="DONE") ? "✓" : "";
+      chk.onclick = ()=>{
+        item.done = !item.done;
+        if(item.done) item.status = "DONE";
+        save(); render();
+      };
+      td0.appendChild(chk);
+
+      // task (editable)
+      const td1 = document.createElement("td");
+      td1.appendChild(cellEditable(item.task, (v)=>{ item.task=v; save(); }));
+
+      // type (editable)
+      const td2 = document.createElement("td");
+      td2.appendChild(cellEditable(item.type, (v)=>{ item.type=v; save(); }));
+
+      // priority (select)
+      const td3 = document.createElement("td");
+      const pr = document.createElement("span");
+      pr.className = `chip priority-${item.priority}`;
+      pr.textContent = `⭐ ${priorityLabel(item.priority)}`;
+      pr.title = "Click para cambiar";
+      pr.style.cursor = "pointer";
+      pr.onclick = ()=>{
+        item.priority = item.priority==="High" ? "Med" : item.priority==="Med" ? "Low" : "High";
+        save(); render();
+      };
+      td3.appendChild(pr);
+
+      // status (select)
+      const td4 = document.createElement("td");
+      const st = document.createElement("span");
+      st.className = `chip status-${item.status}`;
+      st.textContent = `🟡 ${statusLabel(item.status)}`;
+      st.title = "Click para cambiar";
+      st.style.cursor = "pointer";
+      st.onclick = ()=>{
+        item.status = item.status==="TODO" ? "DOING" : item.status==="DOING" ? "DONE" : item.status==="DONE" ? "OPT" : "TODO";
+        if(item.status==="DONE") item.done = true;
+        save(); render();
+      };
+      td4.appendChild(st);
+
+      // deadline (editable ISO-ish)
+      const td5 = document.createElement("td");
+      const dead = cellEditable(fmtDate(item.deadline), (v)=>{
+        // acepta "YYYY-MM-DD HH:MM" o ISO. Si queda vacío, se limpia.
+        if(!v){ item.deadline=""; save(); return; }
+        const normalized = v.includes("T") ? v : v.replace(" ", "T");
+        const d = new Date(normalized);
+        item.deadline = Number.isNaN(d.getTime()) ? item.deadline : d.toISOString();
+        save();
+      });
+      td5.appendChild(dead);
+
+      // deliverable editable
+      const td6 = document.createElement("td");
+      td6.appendChild(cellEditable(item.deliverable, (v)=>{ item.deliverable=v; save(); }));
+
+      // sendTo editable
+      const td7 = document.createElement("td");
+      td7.appendChild(cellEditable(item.sendTo, (v)=>{ item.sendTo=v; save(); }));
+
+      // notes editable
+      const td8 = document.createElement("td");
+      const notes = document.createElement("div");
+      notes.className = "editable note";
+      notes.contentEditable = "true";
+      notes.spellcheck = false;
+      notes.textContent = item.notes ?? "";
+      notes.addEventListener("blur", ()=>{ item.notes = notes.textContent.trim(); save(); });
+      td8.appendChild(notes);
+
+      tr.appendChild(td0);
+      tr.appendChild(td1);
+      tr.appendChild(td2);
+      tr.appendChild(td3);
+      tr.appendChild(td4);
+      tr.appendChild(td5);
+      tr.appendChild(td6);
+      tr.appendChild(td7);
+      tr.appendChild(td8);
+
+      rowsEl.appendChild(tr);
+    }
+  }
+
+  function exportCSV(){
+    // CSV con BOM para que Notion/Excel no lloren con emojis/acentos
+    const headers = ["✅","🗂 Festival","✍️ Tarea","🧩 Tipo","⭐ Prioridad","🟡 Estado","📅 Deadline","📎 Entregable","📬 Envío a","📝 Notas"];
+    const festival = "FIMC UChile 2025";
+
+    const esc = (s)=>{
+      const v = String(s ?? "");
+      return `"${v.replaceAll('"','""')}"`;
+    };
+
+    const lines = [];
+    lines.push(headers.join(","));
+    for(const x of data){
+      lines.push([
+        x.done ? "TRUE" : "FALSE",
+        esc(festival),
+        esc(x.task),
+        esc(x.type),
+        esc(priorityLabel(x.priority)),
+        esc(statusLabel(x.status)),
+        esc(fmtDate(x.deadline)),
+        esc(x.deliverable),
+        esc(x.sendTo),
+        esc(x.notes)
+      ].join(","));
+    }
+
+    const blob = new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "FIMC_UChile_2025_dashboard.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 800);
+  }
+
+  function reset(){
+    localStorage.removeItem(KEY);
+    data = structuredClone(SEED);
+    render();
+  }
+
+  // wiring
+  qEl.addEventListener("input", render);
+  statusFilterEl.addEventListener("change", render);
+  priorityFilterEl.addEventListener("change", render);
+
+  let sortAsc = true;
+  btnSortEl.addEventListener("click", ()=>{
+    data.sort((a,b)=>{
